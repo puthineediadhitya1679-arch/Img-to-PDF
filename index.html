@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Advanced Photo to PDF Converter</title>
+
+<link rel="stylesheet" href="style.css">
+
+<!-- Google Font -->
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+rel="stylesheet"
+/>
+
+<!-- Cropper CSS -->
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
+/>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <h1>Advanced Photo → PDF</h1>
+
+    <p>
+      Upload • Capture • Crop • Multi Images Per Page
+    </p>
+
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-box" id="uploadArea">
+
+    <input
+    type="file"
+    id="imageInput"
+    accept="image/*"
+    multiple
+    hidden
+    >
+
+    <div class="camera-icon">📷</div>
+
+    <h2>Upload Images</h2>
+
+    <p>Drag & drop or click here</p>
+
+    <button class="upload-btn">
+      Choose Images
+    </button>
+
+  </div>
+
+  <!-- Camera -->
+  <h2 class="section-title">
+    Camera Capture
+  </h2>
+
+  <div class="camera-select-wrapper">
+
+    <select
+    id="cameraSelect"
+    class="camera-select"
+    >
+
+      <option value="environment">
+        Rear Camera
+      </option>
+
+      <option value="user">
+        Front Camera
+      </option>
+
+    </select>
+
+  </div>
+
+  <video
+  id="camera"
+  autoplay
+  playsinline
+  class="video"
+  ></video>
+
+  <canvas id="canvas" hidden></canvas>
+
+  <div class="button-group">
+
+    <button
+    id="startCamera"
+    class="btn green"
+    >
+      Open Camera
+    </button>
+
+    <button
+    id="captureBtn"
+    class="btn yellow hidden"
+    >
+      Capture
+    </button>
+
+    <button
+    id="stopCamera"
+    class="btn red hidden"
+    >
+      Close Camera
+    </button>
+
+  </div>
+
+  <!-- Settings -->
+  <div class="settings">
+
+    <div class="setting-box">
+
+      <label>PDF File Name</label>
+
+      <input
+      type="text"
+      id="pdfName"
+      value="photos-to-pdf"
+      >
+
+    </div>
+
+    <div class="setting-box">
+
+      <label>Images Per Page</label>
+
+      <select id="imagesPerPage">
+
+        <option value="1">
+          1 Image Per Page
+        </option>
+
+        <option value="2">
+          2 Images Per Page
+        </option>
+
+        <option value="4">
+          4 Images Per Page
+        </option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+
+    <h2 id="imageCount">0</h2>
+
+    <p>Total Images</p>
+
+  </div>
+
+  <!-- Preview -->
+  <div
+  id="preview"
+  class="preview"
+  ></div>
+
+  <!-- Buttons -->
+  <div class="bottom-buttons">
+
+    <button
+    id="clearBtn"
+    class="btn red hidden"
+    >
+      Clear Images
+    </button>
+
+    <button
+    id="convertBtn"
+    class="btn purple hidden"
+    >
+      Convert To PDF
+    </button>
+
+  </div>
+
+</div>
+
+<!-- Crop Modal -->
+<div class="modal" id="cropModal">
+
+  <div class="modal-content">
+
+    <h2>Crop Image</h2>
+
+    <img id="cropImage">
+
+    <div class="modal-buttons">
+
+      <button
+      id="cancelCrop"
+      class="modal-btn gray"
+      >
+        Cancel
+      </button>
+
+      <button
+      id="saveCrop"
+      class="modal-btn blue"
+      >
+        Save Crop
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Cropper -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
