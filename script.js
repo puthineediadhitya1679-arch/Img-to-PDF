@@ -1,9 +1,13 @@
+// script.js
+
 const uploadArea = document.getElementById("uploadArea");
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
 const imageCount = document.getElementById("imageCount");
+
 const clearBtn = document.getElementById("clearBtn");
 const convertBtn = document.getElementById("convertBtn");
+const autoCropBtn = document.getElementById("autoCropBtn");
 
 const camera = document.getElementById("camera");
 const canvas = document.getElementById("canvas");
@@ -22,6 +26,35 @@ let imageFiles = [];
 let stream;
 let cropper;
 let currentCropIndex;
+
+// Rearrange Images
+new Sortable(preview, {
+
+  animation:200,
+
+  ghostClass:"sortable-ghost",
+
+  chosenClass:"sortable-chosen",
+
+  onEnd:(evt)=>{
+
+    const movedItem =
+      imageFiles.splice(
+        evt.oldIndex,
+        1
+      )[0];
+
+    imageFiles.splice(
+      evt.newIndex,
+      0,
+      movedItem
+    );
+
+    renderPreview();
+
+  }
+
+});
 
 // Upload click
 uploadArea.addEventListener("click", () => {
@@ -109,11 +142,19 @@ function renderPreview(){
     "hidden",
     imageFiles.length === 0
   );
+
+  autoCropBtn.classList.toggle(
+    "hidden",
+    imageFiles.length === 0
+  );
+
 }
 
 // Remove image
 function removeImage(index){
+
   imageFiles.splice(index,1);
+
   renderPreview();
 }
 
@@ -185,6 +226,163 @@ cancelCrop.addEventListener("click",()=>{
   }
 
 });
+
+// Auto Crop All Images
+autoCropBtn.addEventListener(
+  "click",
+  async ()=>{
+
+    const croppedImages = [];
+
+    for(const file of imageFiles){
+
+      const cropped =
+        await autoCropImage(file);
+
+      croppedImages.push(cropped);
+
+    }
+
+    imageFiles = croppedImages;
+
+    renderPreview();
+
+    alert("Auto Crop Completed");
+
+});
+
+// Auto Crop Function
+function autoCropImage(file){
+
+  return new Promise((resolve)=>{
+
+    const reader = new FileReader();
+
+    reader.onload = (e)=>{
+
+      const img = new Image();
+
+      img.onload = ()=>{
+
+        const canvas =
+          document.createElement(
+            "canvas"
+          );
+
+        const ctx =
+          canvas.getContext("2d");
+
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        ctx.drawImage(img,0,0);
+
+        const imageData =
+          ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+
+        const data = imageData.data;
+
+        let top = canvas.height;
+        let left = canvas.width;
+        let right = 0;
+        let bottom = 0;
+
+        for(let y=0;y<canvas.height;y++){
+
+          for(let x=0;x<canvas.width;x++){
+
+            const index =
+              (y * canvas.width + x) * 4;
+
+            const r = data[index];
+            const g = data[index+1];
+            const b = data[index+2];
+
+            if(
+              r < 240 ||
+              g < 240 ||
+              b < 240
+            ){
+
+              if(x < left) left = x;
+              if(x > right) right = x;
+              if(y < top) top = y;
+              if(y > bottom) bottom = y;
+
+            }
+
+          }
+
+        }
+
+        const width =
+          right - left;
+
+        const height =
+          bottom - top;
+
+        const cropCanvas =
+          document.createElement(
+            "canvas"
+          );
+
+        cropCanvas.width = width;
+        cropCanvas.height = height;
+
+        const cropCtx =
+          cropCanvas.getContext("2d");
+
+        cropCtx.drawImage(
+
+          canvas,
+
+          left,
+          top,
+          width,
+          height,
+
+          0,
+          0,
+          width,
+          height
+
+        );
+
+        cropCanvas.toBlob((blob)=>{
+
+          const croppedFile =
+            new File(
+
+              [blob],
+
+              `auto-crop-${Date.now()}.jpg`,
+
+              {
+                type:"image/jpeg"
+              }
+
+            );
+
+          resolve(croppedFile);
+
+        });
+
+      };
+
+      img.src = e.target.result;
+
+    };
+
+    reader.readAsDataURL(file);
+
+  });
+
+}
 
 // Open camera
 startCamera.addEventListener("click", async () => {

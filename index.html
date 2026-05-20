@@ -1,3 +1,4 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,13 +10,11 @@
 
 <link rel="stylesheet" href="style.css">
 
-<!-- Google Font -->
 <link
 href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
 rel="stylesheet"
 />
 
-<!-- Cropper CSS -->
 <link
 rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
@@ -32,7 +31,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
     <h1>Advanced Photo → PDF</h1>
 
     <p>
-      Upload • Capture • Crop • Multi Images Per Page
+      Upload • Capture • Crop • Auto Crop • Rearrange
     </p>
 
   </div>
@@ -52,7 +51,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
 
     <h2>Upload Images</h2>
 
-    <p>Drag & drop or click here</p>
+    <p>
+      Drag & Drop or Click Here
+    </p>
 
     <button class="upload-btn">
       Choose Images
@@ -176,6 +177,13 @@ href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
   <div class="bottom-buttons">
 
     <button
+    id="autoCropBtn"
+    class="btn green hidden"
+    >
+      Auto Crop All
+    </button>
+
+    <button
     id="clearBtn"
     class="btn red hidden"
     >
@@ -229,6 +237,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
 
 <!-- Cropper -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+<!-- Sortable -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
 <script src="script.js"></script>
 
