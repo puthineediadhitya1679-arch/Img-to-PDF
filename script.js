@@ -7,7 +7,6 @@ const imageCount = document.getElementById("imageCount");
 
 const clearBtn = document.getElementById("clearBtn");
 const convertBtn = document.getElementById("convertBtn");
-const autoCropBtn = document.getElementById("autoCropBtn");
 
 const camera = document.getElementById("camera");
 const canvas = document.getElementById("canvas");
@@ -27,14 +26,20 @@ let stream;
 let cropper;
 let currentCropIndex;
 
-// Rearrange Images
+// Better Rearrange
 new Sortable(preview, {
 
-  animation:200,
+  animation:300,
+
+  easing:"cubic-bezier(0.22,1,0.36,1)",
 
   ghostClass:"sortable-ghost",
 
   chosenClass:"sortable-chosen",
+
+  dragClass:"sortable-drag",
+
+  swapThreshold:0.65,
 
   onEnd:(evt)=>{
 
@@ -57,12 +62,12 @@ new Sortable(preview, {
 });
 
 // Upload click
-uploadArea.addEventListener("click", () => {
+uploadArea.addEventListener("click",()=>{
   imageInput.click();
 });
 
 // Upload images
-imageInput.addEventListener("change", (e) => {
+imageInput.addEventListener("change",(e)=>{
   handleFiles(e.target.files);
 });
 
@@ -72,8 +77,11 @@ uploadArea.addEventListener("dragover",(e)=>{
 });
 
 uploadArea.addEventListener("drop",(e)=>{
+
   e.preventDefault();
+
   handleFiles(e.dataTransfer.files);
+
 });
 
 // Handle files
@@ -86,6 +94,7 @@ function handleFiles(files){
   imageFiles.push(...validFiles);
 
   renderPreview();
+
 }
 
 // Render preview
@@ -99,11 +108,21 @@ function renderPreview(){
 
     reader.onload = (e)=>{
 
-      const card = document.createElement("div");
+      const card =
+        document.createElement("div");
 
       card.className = "card";
 
       card.innerHTML = `
+
+        <div class="image-number">
+          ${index + 1}
+        </div>
+
+        <div class="drag-badge">
+          ↕ Drag
+        </div>
+
         <img src="${e.target.result}">
 
         <div class="overlay">
@@ -121,6 +140,7 @@ function renderPreview(){
           </button>
 
         </div>
+
       `;
 
       preview.appendChild(card);
@@ -131,7 +151,8 @@ function renderPreview(){
 
   });
 
-  imageCount.innerText = imageFiles.length;
+  imageCount.innerText =
+    imageFiles.length;
 
   convertBtn.classList.toggle(
     "hidden",
@@ -139,11 +160,6 @@ function renderPreview(){
   );
 
   clearBtn.classList.toggle(
-    "hidden",
-    imageFiles.length === 0
-  );
-
-  autoCropBtn.classList.toggle(
     "hidden",
     imageFiles.length === 0
   );
@@ -156,6 +172,7 @@ function removeImage(index){
   imageFiles.splice(index,1);
 
   renderPreview();
+
 }
 
 // Crop image
@@ -185,6 +202,7 @@ window.cropImageFile = function(index){
   };
 
   reader.readAsDataURL(file);
+
 }
 
 // Save crop
@@ -227,165 +245,8 @@ cancelCrop.addEventListener("click",()=>{
 
 });
 
-// Auto Crop All Images
-autoCropBtn.addEventListener(
-  "click",
-  async ()=>{
-
-    const croppedImages = [];
-
-    for(const file of imageFiles){
-
-      const cropped =
-        await autoCropImage(file);
-
-      croppedImages.push(cropped);
-
-    }
-
-    imageFiles = croppedImages;
-
-    renderPreview();
-
-    alert("Auto Crop Completed");
-
-});
-
-// Auto Crop Function
-function autoCropImage(file){
-
-  return new Promise((resolve)=>{
-
-    const reader = new FileReader();
-
-    reader.onload = (e)=>{
-
-      const img = new Image();
-
-      img.onload = ()=>{
-
-        const canvas =
-          document.createElement(
-            "canvas"
-          );
-
-        const ctx =
-          canvas.getContext("2d");
-
-        canvas.width = img.width;
-        canvas.height = img.height;
-
-        ctx.drawImage(img,0,0);
-
-        const imageData =
-          ctx.getImageData(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-          );
-
-        const data = imageData.data;
-
-        let top = canvas.height;
-        let left = canvas.width;
-        let right = 0;
-        let bottom = 0;
-
-        for(let y=0;y<canvas.height;y++){
-
-          for(let x=0;x<canvas.width;x++){
-
-            const index =
-              (y * canvas.width + x) * 4;
-
-            const r = data[index];
-            const g = data[index+1];
-            const b = data[index+2];
-
-            if(
-              r < 240 ||
-              g < 240 ||
-              b < 240
-            ){
-
-              if(x < left) left = x;
-              if(x > right) right = x;
-              if(y < top) top = y;
-              if(y > bottom) bottom = y;
-
-            }
-
-          }
-
-        }
-
-        const width =
-          right - left;
-
-        const height =
-          bottom - top;
-
-        const cropCanvas =
-          document.createElement(
-            "canvas"
-          );
-
-        cropCanvas.width = width;
-        cropCanvas.height = height;
-
-        const cropCtx =
-          cropCanvas.getContext("2d");
-
-        cropCtx.drawImage(
-
-          canvas,
-
-          left,
-          top,
-          width,
-          height,
-
-          0,
-          0,
-          width,
-          height
-
-        );
-
-        cropCanvas.toBlob((blob)=>{
-
-          const croppedFile =
-            new File(
-
-              [blob],
-
-              `auto-crop-${Date.now()}.jpg`,
-
-              {
-                type:"image/jpeg"
-              }
-
-            );
-
-          resolve(croppedFile);
-
-        });
-
-      };
-
-      img.src = e.target.result;
-
-    };
-
-    reader.readAsDataURL(file);
-
-  });
-
-}
-
 // Open camera
-startCamera.addEventListener("click", async () => {
+startCamera.addEventListener("click", async ()=>{
 
   try{
 
@@ -431,10 +292,14 @@ startCamera.addEventListener("click", async () => {
 // Capture image
 captureBtn.addEventListener("click",()=>{
 
-  canvas.width = camera.videoWidth;
-  canvas.height = camera.videoHeight;
+  canvas.width =
+    camera.videoWidth;
 
-  const ctx = canvas.getContext("2d");
+  canvas.height =
+    camera.videoHeight;
+
+  const ctx =
+    canvas.getContext("2d");
 
   ctx.drawImage(camera,0,0);
 
@@ -494,6 +359,9 @@ convertBtn.addEventListener("click",async()=>{
     return;
   }
 
+  convertBtn.innerText =
+    "Generating PDF...";
+
   const { jsPDF } = window.jspdf;
 
   const pdf = new jsPDF();
@@ -512,6 +380,7 @@ convertBtn.addEventListener("click",async()=>{
     positions = [
       {x:10,y:10,w:190,h:270}
     ];
+
   }
 
   if(imagesPerPage === 2){
@@ -523,6 +392,7 @@ convertBtn.addEventListener("click",async()=>{
       {x:10,y:145,w:190,h:130}
 
     ];
+
   }
 
   if(imagesPerPage === 4){
@@ -538,14 +408,18 @@ convertBtn.addEventListener("click",async()=>{
       {x:110,y:145,w:90,h:120}
 
     ];
+
   }
 
   for(let i=0;i<imageFiles.length;i++){
 
-    if(i > 0 &&
-      i % imagesPerPage === 0){
+    if(
+      i > 0 &&
+      i % imagesPerPage === 0
+    ){
 
       pdf.addPage();
+
     }
 
     const file = imageFiles[i];
@@ -557,12 +431,17 @@ convertBtn.addEventListener("click",async()=>{
       positions[i % imagesPerPage];
 
     pdf.addImage(
+
       imageData,
-      'JPEG',
+
+      "JPEG",
+
       pos.x,
       pos.y,
+
       pos.w,
       pos.h
+
     );
 
   }
@@ -575,6 +454,9 @@ convertBtn.addEventListener("click",async()=>{
   pdf.save(
     `${pdfName || "photos-to-pdf"}.pdf`
   );
+
+  convertBtn.innerText =
+    "Convert To PDF";
 
 });
 
